@@ -9,7 +9,7 @@ trigger:
       - main
   paths:
     include:
-      - infra/**
+      - Infra/**
       - pipelines/terraform-infra.yml
 
 pr:
@@ -18,7 +18,7 @@ pr:
       - main
   paths:
     include:
-      - infra/**
+      - Infra/**
       - pipelines/terraform-infra.yml
 
 pool:
@@ -33,7 +33,7 @@ variables:
 
   # Terraform Configuration
   terraformVersion: '1.9.8'
-  terraformWorkingDirectory: '$(Build.SourcesDirectory)/infra'
+  terraformWorkingDirectory: '$(Build.SourcesDirectory)/Infra'
 
   # Terraform Remote Backend
   backendResourceGroup: 'Rg-terraform-state'
