@@ -1,0 +1,4 @@
+subscription_id = "REPLACE_WITH_YOUR_SUBSCRIPTION_ID"
+location        = "centralindia"
+prefix          = "prernaaks"
+node_vm_size    = "Standard_D2s_v5"
