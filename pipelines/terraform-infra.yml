@@ -38,7 +38,7 @@ variables:
 
   # Terraform Remote Backend
   backendResourceGroup: 'Rg-terraform-state'
-  backendStorageAccount: 'terraformstatebackend54 '
+  backendStorageAccount: 'terraformstatebackend54'
   backendContainer: 'tfstate'
   backendKey: 'aks-dev.tfstate'
 
