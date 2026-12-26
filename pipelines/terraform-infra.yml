@@ -9,7 +9,7 @@ trigger:
       - main
   paths:
     include:
-      - Infra/**
+      - infra/**
       - pipelines/terraform-infra.yml
 
 pr:
@@ -18,7 +18,7 @@ pr:
       - main
   paths:
     include:
-      - Infra/**
+      - infra/**
       - pipelines/terraform-infra.yml
 
 pool:
