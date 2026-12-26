@@ -41,11 +41,11 @@ resource "azurerm_container_registry" "acr" {
   tags                = local.tags
 }
 resource "azurerm_kubernetes_cluster" "aks" {
-  name                = "${local.base}-aks"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  dns_prefix          = "${var.prefix}-${local.suffix}"
-  sku_tier            = "Free"
+  name                              = "${local.base}-aks"
+  location                          = azurerm_resource_group.lab.location
+  resource_group_name               = azurerm_resource_group.lab.name
+  dns_prefix                        = "${var.prefix}-${local.suffix}"
+  sku_tier                          = "Free"
   role_based_access_control_enabled = true
   default_node_pool {
     name           = "system"
@@ -69,8 +69,8 @@ resource "azurerm_kubernetes_cluster" "aks" {
   tags = local.tags
 }
 resource "azurerm_role_assignment" "aks_acr_pull" {
-  scope                = azurerm_container_registry.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_kubernetes_cluster.aks.kubelet_identity[0].object_id
+  scope                            = azurerm_container_registry.acr.id
+  role_definition_name             = "AcrPull"
+  principal_id                     = azurerm_kubernetes_cluster.aks.kubelet_identity[0].object_id
   skip_service_principal_aad_check = true
 }
