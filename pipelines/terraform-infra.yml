@@ -1,6 +1,6 @@
 # ============================================================
 # Azure AKS Infrastructure Deployment Using Terraform
-# Azure DevOps Multi-Stage YAML Pipeline
+# Azure DevOps Multi-Stage Pipeline
 # ============================================================
 
 trigger:
@@ -9,7 +9,7 @@ trigger:
       - main
   paths:
     include:
-      - infra/**
+      - Infra/**
       - pipelines/terraform-infra.yml
 
 pr:
@@ -18,26 +18,27 @@ pr:
       - main
   paths:
     include:
-      - infra/**
+      - Infra/**
       - pipelines/terraform-infra.yml
 
 pool:
   vmImage: ubuntu-latest
 
 variables:
-  # Azure Resource Manager Service Connection
-  azureServiceConnection: 'Azure-projects-prod-sc'
+
+  # Azure Service Connection
+  azureServiceConnection: 'Azure-Terraform-SC'
 
   # Azure Subscription
-  azureSubscriptionId: 'a64d6bf2-1642-49aa-ab08-093548ff86f8'
+  azureSubscriptionId: 'REPLACE_WITH_SUBSCRIPTION_ID'
 
   # Terraform Configuration
   terraformVersion: '1.9.8'
   terraformWorkingDirectory: '$(Build.SourcesDirectory)/Infra'
 
   # Terraform Remote Backend
-  backendResourceGroup: 'Rg-terraform-state'
-  backendStorageAccount: 'terraformstatebackend54'
+  backendResourceGroup: 'rg-terraform-state'
+  backendStorageAccount: 'REPLACE_WITH_STORAGE_ACCOUNT'
   backendContainer: 'tfstate'
   backendKey: 'aks-dev.tfstate'
 
@@ -57,6 +58,7 @@ stages:
     displayName: 'Validate Terraform Configuration'
 
     steps:
+
     - checkout: self
 
     # Install Terraform
@@ -78,7 +80,7 @@ stages:
 
       displayName: 'Install Terraform'
 
-    # Terraform Init and Validate
+    # Terraform Validation
     - task: AzureCLI@2
       displayName: 'Terraform Init and Validate'
 
@@ -86,7 +88,7 @@ stages:
         azureSubscription: '$(azureServiceConnection)'
         scriptType: bash
         scriptLocation: inlineScript
-        workingDirectory: '$(terraformWorkingDirectory)'
+        cwd: '$(terraformWorkingDirectory)'
 
         inlineScript: |
           set -euo pipefail
@@ -94,7 +96,11 @@ stages:
           echo "Checking Terraform version..."
           terraform version
 
-          echo "Initializing Terraform without backend..."
+          echo "Checking Terraform directory..."
+          pwd
+          ls -la
+
+          echo "Initializing Terraform..."
           terraform init -backend=false -input=false
 
           echo "Checking Terraform formatting..."
@@ -119,6 +125,7 @@ stages:
     displayName: 'Generate Terraform Execution Plan'
 
     steps:
+
     - checkout: self
 
     # Install Terraform
@@ -148,7 +155,7 @@ stages:
         azureSubscription: '$(azureServiceConnection)'
         scriptType: bash
         scriptLocation: inlineScript
-        workingDirectory: '$(terraformWorkingDirectory)'
+        cwd: '$(terraformWorkingDirectory)'
         addSpnToEnvironment: true
 
         inlineScript: |
@@ -193,7 +200,6 @@ stages:
   displayName: 'Terraform Apply'
   dependsOn: Plan
 
-  # Never apply infrastructure changes from PR validation runs.
   condition: and(
     succeeded(),
     ne(variables['Build.Reason'], 'PullRequest'),
@@ -201,6 +207,7 @@ stages:
     )
 
   jobs:
+
   - deployment: TerraformApply
     displayName: 'Deploy Azure Infrastructure'
 
@@ -244,7 +251,7 @@ stages:
               azureSubscription: '$(azureServiceConnection)'
               scriptType: bash
               scriptLocation: inlineScript
-              workingDirectory: '$(terraformWorkingDirectory)'
+              cwd: '$(terraformWorkingDirectory)'
               addSpnToEnvironment: true
 
               inlineScript: |
@@ -260,7 +267,7 @@ stages:
 
                 export TF_VAR_subscription_id="$(azureSubscriptionId)"
 
-                echo "Initializing Terraform backend..."
+                echo "Initializing Terraform remote backend..."
 
                 terraform init -input=false \
                   -backend-config="resource_group_name=$(backendResourceGroup)" \
@@ -274,4 +281,4 @@ stages:
                   -input=false \
                   "$(Pipeline.Workspace)/terraform-plan/tfplan"
 
-                echo "Azure infrastructure deployment completed."
+                echo "Azure infrastructure deployment completed successfully."
