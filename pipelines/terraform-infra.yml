@@ -26,18 +26,18 @@ pool:
 
 variables:
   # Azure Resource Manager Service Connection
-  azureServiceConnection: 'Azure-Terraform-SC'
+  azureServiceConnection: 'Azure-projects-prod-sc'
 
   # Azure Subscription
-  azureSubscriptionId: 'REPLACE_WITH_SUBSCRIPTION_ID'
+  azureSubscriptionId: 'a64d6bf2-1642-49aa-ab08-093548ff86f8'
 
   # Terraform Configuration
   terraformVersion: '1.9.8'
   terraformWorkingDirectory: '$(Build.SourcesDirectory)/infra'
 
   # Terraform Remote Backend
-  backendResourceGroup: 'rg-terraform-state'
-  backendStorageAccount: 'REPLACE_WITH_STORAGE_ACCOUNT'
+  backendResourceGroup: 'Rg-terraform-state'
+  backendStorageAccount: 'terraformstatebackend54'
   backendContainer: 'tfstate'
   backendKey: 'aks-dev.tfstate'
 
